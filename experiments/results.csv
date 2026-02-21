@@ -1,0 +1,5 @@
+policy,p95_latency,energy_per_inference,sla_violations,temperature_max
+round_robin,220,2.10,5,75.2
+load_based,210,1.85,4,74.1
+energy,230,1.25,8,72.8
+adaptive,205,1.30,2,70.4

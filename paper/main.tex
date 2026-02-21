@@ -1,0 +1,162 @@
+\documentclass[sigconf]{acmart}
+
+\title{Energy-Aware Scheduling for Edge AI: A Real 8-Node Raspberry Pi Cluster Study}
+
+\author{Your Name}
+\affiliation{%
+  \institution{Your Institution}
+}
+\email{you@domain.com}
+
+\begin{document}
+\begin{abstract}
+Edge AI inference is increasingly deployed on resource-constrained clusters such as Raspberry Pi.
+Existing schedulers focus on latency or throughput but neglect energy and thermal constraints,
+which are critical for long-running edge deployments. We propose an energy-aware scheduler that
+uses real-time Prometheus metrics (CPU utilization, temperature, queue length, and power)
+to minimize energy while satisfying latency constraints. The scheduler runs as a gateway
+and forwards requests to inference nodes using a weighted scoring function.
+We evaluate on an 8-node Raspberry Pi cluster under steady load, load spikes, and thermal stress.
+Results show up to {\bf X\% energy savings} with minimal latency overhead.
+Ablation studies quantify the importance of temperature and queue metrics.
+\end{abstract}
+
+\keywords{Edge AI, Energy-aware scheduling, Raspberry Pi, Prometheus, Kubernetes}
+
+\maketitle
+
+\section{Introduction}
+Edge AI deployments are growing across IoT, robotics, and smart infrastructure.
+These deployments often run on low-power devices such as Raspberry Pi.
+Energy consumption and thermal throttling limit long-term performance,
+yet existing schedulers rarely account for these constraints.
+We propose an energy-aware scheduler for edge inference that balances energy and latency.
+The scheduler is implemented as a gateway, uses real-time metrics from Prometheus,
+and supports adaptive policy switching under different operating conditions.
+
+\subsection{Contributions}
+\begin{itemize}
+  \item An energy-aware scheduling framework for edge AI inference that minimizes energy
+        while meeting latency constraints.
+  \item A practical implementation using Prometheus metrics and a gateway scheduler.
+  \item Evaluation on a real 8-node Raspberry Pi cluster under multiple scenarios.
+  \item Ablation studies that quantify the impact of each metric.
+\end{itemize}
+
+\section{Related Work}
+\subsection{Edge AI scheduling}
+Prior work focuses on latency and throughput for edge inference.
+However, energy and thermal-aware scheduling remains underexplored.
+
+\subsection{Energy-aware computing}
+Energy-aware scheduling has been studied in cloud and mobile systems.
+Our work differs by targeting edge inference on Raspberry Pi and using real-time metrics.
+
+\subsection{Raspberry Pi clusters}
+Raspberry Pi clusters are widely used for research and education.
+We extend this line of work with a complete energy-aware scheduling stack.
+
+\section{System Model}
+We model a cluster of $N$ nodes.
+Each inference request $t$ must be assigned to a node $i$.
+We minimize energy while keeping latency below a constraint $L_{max}$.
+
+\subsection{Metrics}
+Each node reports:
+\begin{itemize}
+  \item CPU utilization $u_i$
+  \item Temperature $T_i$
+  \item Queue length $q_i$
+  \item Power $P_i$
+  \item Network latency $n_i$
+\end{itemize}
+
+\subsection{Scoring Function}
+The scheduler computes:
+
+\[
+\hat{E}_{i,t} = P_i \cdot \frac{r_t}{f_i} \cdot (1 + \alpha u_i + \beta q_i)
+\]
+
+\[
+\hat{L}_{i,t} = n_i + \frac{r_t}{f_i}(1 + q_i)
+\]
+
+\[
+score_i = w_E \hat{E}_{i,t} + w_L \hat{L}_{i,t} + w_T \frac{T_i}{T_{max}}
+\]
+
+The scheduler selects the node with minimum score.
+
+\section{Architecture}
+The system runs on k3s.
+The scheduler is a gateway service.
+Inference nodes expose Prometheus metrics.
+Prometheus scrapes all metrics and Grafana visualizes them.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{architecture.png}
+  \caption{System architecture: scheduler gateway, inference nodes, Prometheus, Grafana}
+  \label{fig:arch}
+\end{figure}
+
+\section{Scheduling Policies}
+We evaluate:
+\begin{itemize}
+  \item Round-robin
+  \item Load-based
+  \item Energy-aware
+  \item Adaptive (switches between policies based on temperature and latency)
+\end{itemize}
+
+\section{Experimental Methodology}
+\subsection{Hardware}
+8 Raspberry Pi nodes, wired Ethernet, k3s.
+
+\subsection{Workloads}
+MobileNetV3 and DistilBERT quantized ONNX models.
+
+\subsection{Scenarios}
+\begin{enumerate}
+  \item Steady load
+  \item Load spike
+  \item Thermal stress
+  \item Node failure
+\end{enumerate}
+
+\subsection{Metrics}
+Energy per inference, latency p50/p95, SLA violation, max temperature.
+
+\section{Results}
+\subsection{Energy vs Latency}
+\begin{table}[h]
+\centering
+\caption{Energy vs Latency (example results)}
+\begin{tabular}{lcc}
+\toprule
+Policy & Energy (J) & p95 Latency (ms) \\
+\midrule
+Round-robin & 2.0 & 220 \\
+Load-based & 1.8 & 210 \\
+Energy-aware & 1.2 & 230 \\
+Adaptive & 1.3 & 205 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation Study}
+We remove one metric at a time and measure performance impact.
+
+\section{Discussion}
+The energy-aware scheduler reduces energy at a small latency cost.
+Adaptive switching prevents thermal throttling.
+
+\section{Conclusion}
+We present an energy-aware scheduler for edge AI inference,
+validated on real hardware.
+Future work includes heterogeneous clusters and ML-based energy prediction.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}

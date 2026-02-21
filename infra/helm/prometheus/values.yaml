@@ -1,0 +1,11 @@
+server:
+  global:
+    scrape_interval: 5s
+  service:
+    type: ClusterIP
+
+nodeExporter:
+  enabled: true
+
+alertmanager:
+  enabled: false

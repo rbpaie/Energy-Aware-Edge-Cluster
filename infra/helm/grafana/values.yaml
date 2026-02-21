@@ -1,0 +1,14 @@
+adminUser: admin
+adminPassword: admin
+service:
+  type: ClusterIP
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://edge-prometheus-server:9090
+        access: proxy
+        isDefault: true

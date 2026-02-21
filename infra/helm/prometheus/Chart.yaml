@@ -1,0 +1,4 @@
+apiVersion: v2
+name: edge-prometheus
+version: 0.1.0
+description: Prometheus for edge AI cluster

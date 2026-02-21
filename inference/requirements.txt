@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+prometheus_client
+onnxruntime
+numpy

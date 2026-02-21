@@ -1,0 +1,34 @@
+nodes:
+- name: pi-1
+  type: pi
+  url: http://inference-pi-1:8080/infer
+- name: pi-2
+  type: pi
+  url: http://inference-pi-2:8080/infer
+- name: pi-3
+  type: pi
+  url: http://inference-pi-3:8080/infer
+- name: pi-4
+  type: pi
+  url: http://inference-pi-4:8080/infer
+- name: pi-5
+  type: pi
+  url: http://inference-pi-5:8080/infer
+- name: pi-6
+  type: pi
+  url: http://inference-pi-6:8080/infer
+- name: pi-7
+  type: pi
+  url: http://inference-pi-7:8080/infer
+- name: pi-8
+  type: pi
+  url: http://inference-pi-8:8080/infer
+prometheus:
+  url: http://localhost:9090
+scheduler:
+  Lmax_ms: 250
+  Tmax_c: 75
+  weights:
+    wE: 0.6
+    wL: 0.3
+    wT: 0.1
